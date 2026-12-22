@@ -1,0 +1,6 @@
+// Builds, then serves dist/ on http://localhost:8080. Rebuilds when a source file changes; reload the page to see it.
+import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
+const build = () => spawnSync(process.execPath, ['build.mjs'], { stdio: 'inherit' }), root = path.resolve('dist'), port = +process.env.PORT || 8080; build();
+const type = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+let t; fs.watch('src', () => { clearTimeout(t); t = setTimeout(build, 150); });
+http.createServer((q, s) => { let p; try { p = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); } catch { p = ''; } if (p.endsWith(path.sep)) p += 'index.html'; if (!p.startsWith(root + path.sep) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { s.writeHead(404).end('Not found'); return; } s.writeHead(200, { 'content-type': type[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(s); }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));

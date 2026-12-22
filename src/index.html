@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Last Pasture</title>
+<meta name="description" content="A Souls-like boss battle in your browser. Face Moorwen, the Unherded: a cow the size of a chapel.">
+<meta property="og:title" content="The Last Pasture">
+<meta property="og:description" content="A Souls-like boss battle in your browser. Face Moorwen, the Unherded: a cow the size of a chapel.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://idiovoidi.github.io/The_Last_Pasture/">
+<meta property="og:image" content="https://idiovoidi.github.io/The_Last_Pasture/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14100c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Grenze Gotisch";font-weight:400;font-display:swap;src:url(fonts/grenze-gotisch-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bone:#efe4ca;--dim:#c2b494;--soot:#14100c;--blood:#8e1f17;--milk:#f6eedb}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--soot);color:var(--bone);font:17px/1.5 "Alegreya Sans",Candara,sans-serif;overflow:hidden;user-select:none}
+body.play{cursor:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+h1,h2,.nm{font-family:"Grenze Gotisch","Old English Text MT",serif;font-weight:400;margin:0;line-height:1}
+.screen{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s;display:flex}
+.screen.on{opacity:1;visibility:visible}
+button{font:500 18px/1 "Alegreya Sans",Candara,sans-serif;color:var(--soot);background:var(--milk);border:0;padding:0 26px;height:50px;border-radius:2px;cursor:pointer}
+button:hover:not(:disabled){background:#fff}button:disabled{opacity:.55;cursor:default}
+button.q{background:rgba(20,16,12,.55);color:var(--bone);box-shadow:inset 0 0 0 1px rgba(239,228,202,.4)}button.q:hover{background:rgba(20,16,12,.85)}
+button.q[aria-pressed=true]{background:var(--bone);color:var(--soot)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#title{align-items:flex-end;background:linear-gradient(90deg,rgba(14,10,7,.82),rgba(14,10,7,.45) 38%,transparent 66%)}
+#title>div{padding:clamp(20px,5vw,72px);width:min(560px,100%);max-height:100%;overflow:auto}
+#title h1{font-size:clamp(52px,8vw,104px);text-shadow:0 2px 24px rgba(0,0,0,.5);margin-bottom:12px}
+#title p{margin:0 0 20px;max-width:34ch;font-size:19px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 18px;margin:22px 0;font-size:16px}dt{font-weight:700;white-space:nowrap}dd{margin:0;color:var(--dim)}
+.small{font-size:15px;color:var(--dim)}.small button{height:44px;padding:0 16px;font-size:16px}
+#load{position:fixed;inset:0;z-index:9;background:var(--soot);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}#load.on{display:flex}
+#load h2{font-size:clamp(44px,8vw,84px)}#loadbar{width:min(320px,70vw);height:3px;background:rgba(239,228,202,.18)}#bar{height:100%;background:var(--bone);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+#hud,#boss,#name,#lock,#hint,#crit{position:fixed;pointer-events:none}
+#hud,#boss,#name,#hint,#crit{opacity:0;transition:opacity .6s}#hud.on,#boss.on,#name.on,#hint.on,#crit.on{opacity:1}
+#hud{left:clamp(16px,3vw,44px);top:clamp(16px,3vw,36px);width:min(380px,48vw)}
+.b{position:relative;height:13px;background:rgba(10,7,5,.72);box-shadow:0 0 0 1px rgba(239,228,202,.32);margin-bottom:8px;overflow:hidden}.b i{position:absolute;inset:0;transform-origin:left;display:block}
+#hp{background:linear-gradient(#b5342a,#7c1710)}#hpl,#bl{background:#d9b25c}#st{background:linear-gradient(#8fa35a,#5c7033)}.b.s{height:9px;width:82%}.b.low{box-shadow:0 0 0 1px #d96a4a}
+.fl{display:flex;gap:7px;align-items:center;margin-top:12px}#flasks{display:flex;gap:7px}#flasks i{width:15px;height:24px;border-radius:5px 5px 7px 7px/8px 8px 6px 6px;border:1.5px solid rgba(239,228,202,.55);background:rgba(10,7,5,.5)}#flasks i.full{background:linear-gradient(#0000 22%,var(--milk) 22%);border-color:var(--milk)}#flaskn{position:absolute;clip-path:inset(50%)}
+#boss{left:50%;bottom:clamp(26px,6vh,64px);width:min(860px,82vw);transform:translateX(-50%)}#boss .nm{font-size:clamp(25px,2.8vw,36px);display:flex;justify-content:space-between;align-items:baseline;text-shadow:0 1px 8px #000;margin-bottom:9px}#dmg{font:700 21px "Alegreya Sans",sans-serif}#boss .b{height:12px;margin:0;overflow:visible}#bh{background:linear-gradient(#a92b21,#6d130d)}
+#boss svg{position:absolute;top:50%;width:46px;height:40px;margin-top:-27px;fill:none;stroke:var(--bone);stroke-width:4;stroke-linecap:round}#boss svg:first-child{right:100%}#boss svg:last-child{left:100%;transform:scaleX(-1)}
+#name{left:0;right:0;bottom:17vh;text-align:center;text-shadow:0 2px 30px #000,0 0 8px #000}#name .nm{font-size:clamp(46px,7.5vw,100px)}#name p{margin:8px 0 0;font-size:20px}
+#lock{left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 12px #fff;display:none}
+#hint,#crit{left:50%;transform:translateX(-50%);background:rgba(14,10,7,.74);padding:9px 20px;white-space:nowrap;max-width:94vw}#hint{top:16vh}#crit{top:62vh;font-weight:700}
+#end{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding:20px;transition-duration:1.6s;background:linear-gradient(transparent 14%,rgba(8,5,3,.86) 36%,rgba(8,5,3,.86) 66%,transparent 88%)}#end h2{font-size:clamp(52px,10vw,138px);color:#c4392c}#end.win h2{color:var(--milk)}#end p{margin:0;font-size:20px;max-width:54ch}
+#pause{align-items:center;justify-content:center;background:rgba(10,7,5,.8);transition-duration:.2s}#pause>div{width:min(420px,90vw)}#pause h2{font-size:60px;margin-bottom:20px}#pause label{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:center;min-height:44px}input[type=range]{accent-color:var(--bone);width:100%;height:28px}input[type=checkbox]{width:22px;height:22px;accent-color:var(--bone)}#pause .row{margin-top:22px}
+@media(max-width:700px),(max-height:700px){#title h1{font-size:56px}#title>div{padding:22px 32px}dl{font-size:15px;margin:14px 0;line-height:1.4}#title p{font-size:17px;margin-bottom:12px}#hint{white-space:normal;text-align:center;width:90vw}#boss svg{display:none}}
+@media(prefers-reduced-motion:reduce){.screen{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1" aria-label="The fight"></canvas>
+<div id="load" class="on"><h2>The Last Pasture</h2><div id="loadbar"><div id="bar"></div></div><div id="stage">Fetching the pasture</div></div>
+<section id="title" class="screen"><div>
+<h1>The Last Pasture</h1>
+<p>The herd is gone. One remains, and she has not stopped growing.</p>
+<div class="row"><button id="start" disabled>Loading</button><span id="best" class="small"></span></div>
+<dl><dt>W A S D, mouse</dt><dd>Move and look</dd><dt>Space</dt><dd>Roll. You cannot be hurt mid-roll</dd><dt>Left click</dt><dd>Light attack</dd><dt>Right click</dt><dd>Heavy attack. Hold to charge</dd><dt>Shift</dt><dd>Sprint</dd><dt>E</dt><dd>Drink milk to heal</dd><dt>Q</dt><dd>Lock on or let go</dd></dl>
+<div class="row small"><span>Detail</span><button class="q" data-q="high">High</button><button class="q" data-q="medium">Medium</button><button class="q" data-q="low">Low</button></div>
+<p id="note" class="small" style="margin:12px 0 0">A gamepad works too. Best with sound.</p>
+</div></section>
+<div id="hud"><div class="b"><i id="hpl"></i><i id="hp"></i></div><div class="b s"><i id="st"></i></div><div class="fl"><span id="flasks"></span><span id="flaskn"></span></div></div>
+<div id="lock"></div>
+<div id="name"><div class="nm">Moorwen</div><p>The Unherded</p></div>
+<div id="boss"><div class="nm"><span>Moorwen, the Unherded</span><span id="dmg"></span></div><div class="b"><svg viewBox="0 0 46 40"><path d="M46 26C26 30 8 24 8 4"/></svg><i id="bl"></i><i id="bh"></i><svg viewBox="0 0 46 40"><path d="M46 26C26 30 8 24 8 4"/></svg></div></div>
+<div id="hint" role="status"></div><div id="crit">Light attack: finish the blow</div><div id="stats" hidden></div>
+<section id="end" class="screen"><h2 id="endt"></h2><p id="ends"></p><div class="row"><button id="again">Rise again</button><button id="home" class="q">Leave</button></div></section>
+<section id="pause" class="screen"><div><h2>Paused</h2><label for="vol">Sound<input id="vol" type="range" min="0" max="1" step=".05"></label><label for="mus">Music<input id="mus" type="range" min="0" max="1" step=".05"></label><label for="sens">Mouse speed<input id="sens" type="range" min=".3" max="2.5" step=".1"></label><label for="inv">Invert look<input id="inv" type="checkbox"></label><div class="row"><button id="resume">Resume</button><button id="quit" class="q">Leave the field</button></div></div></section>
+<noscript>This game needs JavaScript.</noscript>
+<script type="module" src="game.js"></script>
+</body>
+</html>

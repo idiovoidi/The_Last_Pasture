@@ -1,0 +1,16 @@
+{
+  "name": "the-last-pasture",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A Souls-like boss battle in the browser against a giant cow.",
+  "homepage": "https://idiovoidi.github.io/The_Last_Pasture/",
+  "scripts": {
+    "start": "node serve.mjs",
+    "build": "node build.mjs",
+    "build:single": "node build.mjs --single"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
